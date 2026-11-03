@@ -74,3 +74,9 @@ the wire (codecs, ids, signatures) and the core keeps the data. Reference adapte
 * Write tests against a fake achievements server (see np-trophy's `internal/fakeachievements`).
 * Account erasure needs nothing from you: the finaliser calls
   `DELETE /internal/accounts/{account}/achievements`.
+
+## Message sizes
+
+List calls can exceed gRPC's 4 MB default reply size (nx-pctl hit 5 MB for one device against the
+parental core). Adapters must raise `MaxCallRecvMsgSize` on the client, or page the list and keep pages
+small. Server-side, keep list replies bounded (page size caps) so one account cannot force a huge reply.
