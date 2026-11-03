@@ -1,0 +1,18 @@
+# Sample only. Copy to ~/.config/containers/systemd/openpak-achievements.container, then
+# ~/openpak/deploy/pin-ips.sh --apply to pin its address.
+[Unit]
+Description=OpenPak achievements (neutral trophy and achievement store)
+Requires=openpak-postgres.service openpak-account.service
+After=openpak-postgres.service openpak-account.service
+[Container]
+ContainerName=openpak-achievements
+Image=ghcr.io/openpak/achievements:latest
+AutoUpdate=registry
+Network=openpak.network
+PublishPort=127.0.0.1:20220:20220
+EnvironmentFile=%h/openpak/deploy/.env
+Environment=ACHIEVEMENTS_HTTP_ADDR=:20220 ACHIEVEMENTS_GRPC_ADDR=:20221 ACHIEVEMENTS_METRICS_ADDR=:20222
+[Service]
+Restart=always
+[Install]
+WantedBy=default.target
