@@ -18,6 +18,8 @@ import (
 	"github.com/openpak/achievements/internal/api"
 	"github.com/openpak/achievements/internal/core"
 	"github.com/openpak/achievements/internal/grpcapi"
+	"github.com/openpak/achievements/internal/grpclog"
+	"github.com/openpak/achievements/internal/httplog"
 	"github.com/openpak/achievements/internal/service"
 	"github.com/openpak/achievements/internal/store"
 	pb "github.com/openpak/achievements/proto/openpak/achievements/v1"
@@ -60,7 +62,7 @@ func main() {
 	httpAddr := env("ACHIEVEMENTS_HTTP_ADDR", "127.0.0.1:20220")
 	go func() {
 		log.Printf("achievements: http on %s", httpAddr)
-		srv := &http.Server{Addr: httpAddr, Handler: mux, ReadHeaderTimeout: 5 * time.Second}
+		srv := &http.Server{Addr: httpAddr, Handler: httplog.Middleware(mux), ReadHeaderTimeout: 5 * time.Second}
 		log.Fatal(srv.ListenAndServe())
 	}()
 
@@ -69,7 +71,7 @@ func main() {
 	if err != nil {
 		log.Fatalf("achievements: grpc listen: %v", err)
 	}
-	gs := grpc.NewServer(grpc.MaxRecvMsgSize(8 << 20))
+	gs := grpc.NewServer(grpc.ChainUnaryInterceptor(grpclog.Unary), grpc.MaxRecvMsgSize(8<<20))
 	pb.RegisterAchievementsServer(gs, grpcapi.New(svc, key))
 	go func() {
 		log.Printf("achievements: grpc on %s", grpcAddr)
