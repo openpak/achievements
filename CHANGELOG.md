@@ -2,6 +2,12 @@
 
 `git log` stays the source of truth; this file is the readable summary.
 
+## v0.1.1 — 2026-11-03
+
+- The `achievement.unlocked` announcement on the account core's event stream is now opt-in
+  (`ACHIEVEMENTS_ANNOUNCE=1`): the core's closed event set rejects the type, which logged an
+  error per unlock. Rewards events are unchanged.
+
 ## v0.1.0 — 2026-11-03
 
 - First release: the neutral achievements store (board #59, parent #40). Titles are keyed the
@@ -17,5 +23,4 @@
 - HTTP on 20220: `/healthz`, `GET /internal/accounts/{account}/achievements`, account erasure
   `DELETE`, and `GET /v1/users/{account}/trophies`, np-trophy's private API shape, so the
   website's PS3 trophy page can read the core directly.
-- A new unlock is announced on the account core's stream (`achievement.unlocked`) and, when
-  `REWARDS_EVENTS_URL`/`KEY` are set, as a rewards event.
+- A new unlock is announced as a rewards event when `REWARDS_EVENTS_URL`/`KEY` are set.

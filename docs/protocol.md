@@ -52,10 +52,10 @@ upload a catalogue). Rules, per `(account, title, achievement)`:
 * A grade or group hint fills in where none was stored; a catalogue grade or group, when present,
   is what reads return.
 * The response lists each item as stored; `newly_unlocked` is true for the call that stored the
-  unlock. Only that call announces it: `achievement.unlocked` on the account core's event stream
-  (`account_id` = player, `subject_id` = `<title>/<achievement>`) and, when configured, a rewards
-  event `achievement_unlocked.<title>` (id `ach:<title>:<achievement>:<account>`, so retries never
-  count twice).
+  unlock. Only that call announces it: a rewards event `achievement_unlocked.<title>` (id `ach:<title>:<achievement>:<account>`, so retries never
+  count twice). With `ACHIEVEMENTS_ANNOUNCE=1` it is also placed on the account core's event
+  stream as `achievement.unlocked` (`account_id` = player, `subject_id` = `<title>/<achievement>`);
+  that stays off until the core's closed event set admits the type.
 * Duplicate ids in one call, an unknown grade, a time past 2100 or a non-UUID account are rejected.
 
 Every unlock also touches the title history (`first_seen` = earliest of now and the unlock times,

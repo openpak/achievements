@@ -2,7 +2,7 @@
 # ~/openpak/deploy/pin-ips.sh --apply to pin its address.
 [Unit]
 Description=OpenPak achievements (neutral trophy and achievement store)
-Requires=openpak-postgres.service openpak-account.service
+Requires=openpak-postgres.service
 After=openpak-postgres.service openpak-account.service
 [Container]
 ContainerName=openpak-achievements

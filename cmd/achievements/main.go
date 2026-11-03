@@ -37,13 +37,19 @@ func main() {
 		log.Fatalf("achievements: database: %v", err)
 	}
 	defer st.Close()
-	coreClient, err := core.Dial(env("ACHIEVEMENTS_CORE_ADDRESS", "127.0.0.1:20001"), os.Getenv("ACHIEVEMENTS_CORE_INTERNAL_KEY"))
-	if err != nil {
-		log.Fatalf("achievements: %v", err)
-	}
 	rw := emit.FromEnv("achievements") // off unless REWARDS_EVENTS_URL and the key are set
 	defer rw.Close(ctx)
-	svc := &service.Service{Store: st, Core: coreClient, Rewards: rw}
+	svc := &service.Service{Store: st, Rewards: rw}
+	// The account core's event stream admits a closed set of types; "achievement.unlocked" is not
+	// in it yet, so the announcement stays off until the core knows the type.
+	if os.Getenv("ACHIEVEMENTS_ANNOUNCE") == "1" {
+		coreClient, err := core.Dial(env("ACHIEVEMENTS_CORE_ADDRESS", "127.0.0.1:20001"), os.Getenv("ACHIEVEMENTS_CORE_INTERNAL_KEY"))
+		if err != nil {
+			log.Fatalf("achievements: %v", err)
+		}
+		svc.Core = coreClient
+		log.Print("achievements: announcing unlocks on the account core's event stream")
+	}
 	key := os.Getenv("ACHIEVEMENTS_INTERNAL_KEY")
 	if len(key) < 32 {
 		log.Fatal("achievements: ACHIEVEMENTS_INTERNAL_KEY (>= 32 bytes) must be set")

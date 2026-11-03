@@ -14,7 +14,8 @@ GOWORK=off go run ./cmd/achievements
 | --- | --- |
 | `ACHIEVEMENTS_DATABASE_URL` | Postgres database `achievements`; the schema migrates at start |
 | `ACHIEVEMENTS_HTTP_ADDR` / `_GRPC_ADDR` / `_METRICS_ADDR` | `:20220` / `:20221` / `:20222` |
-| `ACHIEVEMENTS_CORE_ADDRESS`, `ACHIEVEMENTS_CORE_INTERNAL_KEY` | the account core gRPC and the key presented there |
+| `ACHIEVEMENTS_ANNOUNCE` | `1` announces unlocks on the account core stream; off by default because the core must admit `achievement.unlocked` first |
+| `ACHIEVEMENTS_CORE_ADDRESS`, `ACHIEVEMENTS_CORE_INTERNAL_KEY` | the account core gRPC and the key presented there (only with `ACHIEVEMENTS_ANNOUNCE=1`) |
 | `ACHIEVEMENTS_INTERNAL_KEY` | at least 32 bytes; what adapters (gRPC `x-internal-key`), the erasure finaliser (`X-Internal-Key`) and the PS3 trophy read (`Bearer`) present |
 | `REWARDS_EVENTS_URL`, `REWARDS_EVENTS_KEY[_FILE]` | optional rewards events; off while unset |
 
