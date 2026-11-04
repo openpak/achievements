@@ -53,9 +53,9 @@ upload a catalogue). Rules, per `(account, title, achievement)`:
   is what reads return.
 * The response lists each item as stored; `newly_unlocked` is true for the call that stored the
   unlock. Only that call announces it: a rewards event `achievement_unlocked.<title>` (id `ach:<title>:<achievement>:<account>`, so retries never
-  count twice). With `ACHIEVEMENTS_ANNOUNCE=1` it is also placed on the account core's event
+  count twice). It is also placed on the account core's event
   stream as `achievement.unlocked` (`account_id` = player, `subject_id` = `<title>/<achievement>`);
-  that stays off until the core's closed event set admits the type.
+  the core has admitted the type since v0.19.2. Best effort.
 * Duplicate ids in one call, an unknown grade, a time past 2100 or a non-UUID account are rejected.
 
 Every unlock also touches the title history (`first_seen` = earliest of now and the unlock times,

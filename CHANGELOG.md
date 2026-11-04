@@ -2,6 +2,11 @@
 
 `git log` stays the source of truth; this file is the readable summary.
 
+## v0.2.1 — 2026-11-04
+
+- The `achievement.unlocked` announcement is always on; `ACHIEVEMENTS_ANNOUNCE` is gone (account core v0.19.2
+  admits the type). `ACHIEVEMENTS_CORE_ADDRESS` and `_CORE_INTERNAL_KEY` are now required in practice.
+
 ## v0.2.0 — 2026-11-03
 - Per-request logging: one slog line per HTTP request (method, path, status, ms) and per gRPC unary call (method, code, ms) on stderr via internal/httplog. Query strings, headers and bodies are never logged; /healthz and /metrics are skipped.
 
