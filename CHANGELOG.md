@@ -2,6 +2,10 @@
 
 `git log` stays the source of truth; this file is the readable summary.
 
+## v0.2.3 — 2026-12-14
+
+- Handle termination during service restarts. Allow active requests up to six seconds to finish. Long-lived connections can close at the deadline.
+
 ## v0.2.2 — 2026-12-01
 
 - Bump `github.com/openpak/rewards-emit` from `v0.1.0` to `v0.3.0` (`openpak/prds#70`): with `REWARDS_EMIT_DATABASE_URL` set, undelivered `achievement_unlocked.*` events persist in Postgres (`emit` schema) across restarts.

@@ -10,6 +10,8 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"os/signal"
+	"syscall"
 	"time"
 
 	emit "github.com/openpak/rewards-emit"
@@ -33,14 +35,19 @@ func env(k, def string) string {
 }
 
 func main() {
-	ctx := context.Background()
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
 	st, err := store.Open(ctx, env("ACHIEVEMENTS_DATABASE_URL", "postgres://postgres:test@127.0.0.1:54329/achievements?sslmode=disable"))
 	if err != nil {
 		log.Fatalf("achievements: database: %v", err)
 	}
-	defer st.Close()
+	defer closeStore(st.Close)
 	rw := emit.FromEnv("achievements") // off unless REWARDS_EVENTS_URL and the key are set
-	defer rw.Close(ctx)
+	defer func() {
+		flush, cancel := context.WithTimeout(context.Background(), time.Second)
+		defer cancel()
+		rw.Close(flush)
+	}()
 	svc := &service.Service{Store: st, Rewards: rw}
 	// Unlocks are always announced on the account core's event stream (achievement.unlocked).
 	coreClient, err := core.Dial(env("ACHIEVEMENTS_CORE_ADDRESS", "127.0.0.1:20001"), os.Getenv("ACHIEVEMENTS_CORE_INTERNAL_KEY"))
@@ -56,12 +63,7 @@ func main() {
 	mux := http.NewServeMux()
 	(&api.Server{Svc: svc, Key: key}).Register(mux)
 	httpAddr := env("ACHIEVEMENTS_HTTP_ADDR", "127.0.0.1:20220")
-	go func() {
-		log.Printf("achievements: http on %s", httpAddr)
-		srv := &http.Server{Addr: httpAddr, Handler: httplog.Middleware(mux), ReadHeaderTimeout: 5 * time.Second}
-		log.Fatal(srv.ListenAndServe())
-	}()
-
+	srv := &http.Server{Addr: httpAddr, Handler: httplog.Middleware(mux), ReadHeaderTimeout: 5 * time.Second}
 	grpcAddr := env("ACHIEVEMENTS_GRPC_ADDR", "127.0.0.1:20221")
 	lis, err := net.Listen("tcp", grpcAddr)
 	if err != nil {
@@ -69,18 +71,20 @@ func main() {
 	}
 	gs := grpc.NewServer(grpc.ChainUnaryInterceptor(grpclog.Unary), grpc.MaxRecvMsgSize(8<<20))
 	pb.RegisterAchievementsServer(gs, grpcapi.New(svc, key))
-	go func() {
-		log.Printf("achievements: grpc on %s", grpcAddr)
-		log.Fatal(gs.Serve(lis))
-	}()
-
-	// Metrics: none beyond the process yet; the port stays claimed so the block is 20220..20229.
 	metricsAddr := env("ACHIEVEMENTS_METRICS_ADDR", "127.0.0.1:20222")
-	go func() {
-		m := http.NewServeMux()
-		m.HandleFunc("/metrics", func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(200) })
-		log.Fatal(http.ListenAndServe(metricsAddr, m))
-	}()
-
-	select {}
+	m := http.NewServeMux()
+	m.HandleFunc("/metrics", func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(200) })
+	metrics := &http.Server{Addr: metricsAddr, Handler: m, ReadHeaderTimeout: 5 * time.Second}
+	log.Printf("listening: http=%s grpc=%s metrics=%s", httpAddr, grpcAddr, metricsAddr)
+	errs := make(chan error, 3)
+	go func() { errs <- srv.ListenAndServe() }()
+	go func() { errs <- gs.Serve(lis) }()
+	go func() { errs <- metrics.ListenAndServe() }()
+	select {
+	case err := <-errs:
+		log.Fatalf("listener stopped: %v", err)
+	case <-ctx.Done():
+	}
+	stop()
+	drain(6*time.Second, gs, srv, metrics)
 }

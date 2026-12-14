@@ -40,3 +40,9 @@ protected environment file. Load it after the shared file. Confirm the
 startup message reports a durable queue in Postgres. A connection refusal
 means queued events can be lost on restart. Restore connectivity and check
 the outbox before replacing a process.
+
+## Process termination
+
+Send `SIGTERM` or `SIGINT` and allow at least ten seconds before forcing a stop.
+Allow active requests up to six seconds to finish. Long-lived connections can close at the deadline.
+Check the service logs before retrying interrupted writes.
