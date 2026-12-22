@@ -21,7 +21,13 @@ Operators join networks with `MapTitle(title, name, network, native_id[, cross_n
 neutral title, one mapping per native id. A mapping that already holds rows under another key
 refuses to move. Several native ids may map to one key (PS4 and PS5 builds of a cross-gen game, PS3
 and PS4 of a remaster) only when they share the same achievement ids; sets that differ (Terraria on
-Xbox 360 against PlayStation) keep their own keys. Seeded: `terraria` = PS3 `NPWR04270_00`.
+Xbox 360 against PlayStation) keep their own keys. Seeded: `terraria` (PS3 `NPWR04270_00`),
+`minecraft` (`xbox` `2047319603` + `switch` `0100D71004694000`), `minecraft-dungeons` (`xbox`
+`1739375565` + `switch` `01006C100EC08000`), `minecraft-dungeons-2` (`xbox` `1805509784` +
+`switch` `0100A7C01B792000`), `minecraft-legends` (`xbox` `1639060910` + `switch`
+`01007C6012CC8000`), `grounded` (`xbox` `2105342780` + `switch` `01006F301AE9C000`),
+`crash-team-racing-nitro-fueled` (`switch` `0100F9F00C696000`), and `astroneer` (`switch`
+`0100E63013E60000`).
 
 `cross_network` (default true) is the visibility rule: a title that opts out shows each network
 only the rows it wrote itself.
@@ -85,7 +91,8 @@ title mapped on `np` with numeric achievement ids, grades as `B S G P` or empty,
 
 `GET /internal/accounts/{account}/achievement-collection` requires X-Internal-Key
 and returns games grouped by title and recording network. Each game includes
-name, network, regional title_ids and recorded items with progress, optional
+name, network, mapped title_ids (all cross-network native ids when `cross_network` is true, or
+only the recording network's ids when false) and recorded items with progress, optional
 name, description, grade and unlocked_at. Hidden descriptions and names stay
 private until unlock. Missing catalogue rows still count. This is a personal
 history, not a count of all possible achievements.

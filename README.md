@@ -7,7 +7,7 @@ OpenPak's neutral achievements service.
 | Network | Core (all consoles) |
 | Role | Trophies and achievements for every network: the catalogue consoles upload, each account's unlocks and progress, totals per title and DLC group, one title history across consoles |
 | Depends on | PostgreSQL; optionally [`account`](https://github.com/openpak/account) (event stream) |
-| Used by | [`np-trophy`](https://github.com/openpak/np-trophy) (PS3); later `x360-xstats`/`x360-progress`, `ps5-trophy`, `xbl`; the website (PS3 trophy page) |
+| Used by | [`np-trophy`](https://github.com/openpak/np-trophy) (PS3), [`ps5-trophy`](https://github.com/openpak/ps5-trophy) (PS5), [`x360-xstats`](https://github.com/openpak/x360-xstats) (Xbox 360 catalogue), [`xbl`](https://github.com/openpak/xbl) (Xbox Live), [`demonware`](https://github.com/openpak/demonware) (CTR), [`astroneer`](https://github.com/openpak/astroneer), the website and Companion |
 | Image | `ghcr.io/openpak/achievements` |
 | Ports | 20220 HTTP, 20221 gRPC, 20222 metrics (block 20220) |
 | Licence | AGPL-3.0-only |

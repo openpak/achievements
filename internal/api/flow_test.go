@@ -268,9 +268,19 @@ func TestFlow(t *testing.T) {
 	if _, err = e.ac.Unlock(e.ctx, &pb.UnlockRequest{Ref: ref("np", "NPWR04270_00"), Account: alice, Unlocks: []*pb.UnlockItem{{AchievementId: "5", Progress: 12}}}); err != nil {
 		t.Fatal(err)
 	}
+	// Cross-network title_ids include every mapped network's native_id when cross_network is true.
+	if _, err = e.ac.MapTitle(e.ctx, &pb.MapTitleRequest{Title: "minecraft", Name: "Minecraft", Network: "xbox", NativeId: "2047319603"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = e.ac.MapTitle(e.ctx, &pb.MapTitleRequest{Title: "minecraft", Name: "Minecraft", Network: "switch", NativeId: "0100D71004694000"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = e.ac.Unlock(e.ctx, &pb.UnlockRequest{Ref: ref("xbox", "2047319603"), Account: alice, Unlocks: []*pb.UnlockItem{u("1", 600, "")}}); err != nil {
+		t.Fatal(err)
+	}
 	code, collection := get(path, "X-Internal-Key", key)
 	data, _ := json.Marshal(collection)
-	if code != 200 || !strings.Contains(string(data), "Hero") || !strings.Contains(string(data), `"progress":12`) || strings.Contains(string(data), "Secret") || strings.Contains(string(data), "shh") {
+	if code != 200 || !strings.Contains(string(data), "Hero") || !strings.Contains(string(data), `"progress":12`) || strings.Contains(string(data), "Secret") || strings.Contains(string(data), "shh") || !strings.Contains(string(data), "0100D71004694000") || !strings.Contains(string(data), "2047319603") {
 		t.Fatalf("collection: %d %s", code, data)
 	}
 	if c, _ := get("/v1/users/"+alice+"/trophies", "", ""); c != 401 {

@@ -91,8 +91,31 @@ CREATE TABLE IF NOT EXISTS title_history (
     PRIMARY KEY (account, title_key, network)
 );
 
-INSERT INTO titles (key, name) VALUES ('terraria', 'Terraria') ON CONFLICT DO NOTHING;
-INSERT INTO title_keys (network, native_id, title_key) VALUES ('np', 'NPWR04270_00', 'terraria') ON CONFLICT DO NOTHING;
+INSERT INTO titles (key, name) VALUES
+    ('terraria', 'Terraria'),
+    ('minecraft', 'Minecraft'),
+    ('minecraft-dungeons', 'Minecraft Dungeons'),
+    ('minecraft-dungeons-2', 'Minecraft Dungeons II'),
+    ('minecraft-legends', 'Minecraft Legends'),
+    ('grounded', 'Grounded'),
+    ('crash-team-racing-nitro-fueled', 'Crash Team Racing Nitro-Fueled'),
+    ('astroneer', 'ASTRONEER')
+ON CONFLICT DO NOTHING;
+INSERT INTO title_keys (network, native_id, title_key) VALUES
+    ('np', 'NPWR04270_00', 'terraria'),
+    ('xbox', '2047319603', 'minecraft'),
+    ('switch', '0100D71004694000', 'minecraft'),
+    ('xbox', '1739375565', 'minecraft-dungeons'),
+    ('switch', '01006C100EC08000', 'minecraft-dungeons'),
+    ('xbox', '1805509784', 'minecraft-dungeons-2'),
+    ('switch', '0100A7C01B792000', 'minecraft-dungeons-2'),
+    ('xbox', '1639060910', 'minecraft-legends'),
+    ('switch', '01007C6012CC8000', 'minecraft-legends'),
+    ('xbox', '2105342780', 'grounded'),
+    ('switch', '01006F301AE9C000', 'grounded'),
+    ('switch', '0100F9F00C696000', 'crash-team-racing-nitro-fueled'),
+    ('switch', '0100E63013E60000', 'astroneer')
+ON CONFLICT DO NOTHING;
 `
 
 // Open opens the pool and migrates.

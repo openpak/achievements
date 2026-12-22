@@ -26,7 +26,7 @@ func (s *Store) Collection(ctx context.Context, account string) ([]CollectionGam
    CASE WHEN c.hidden AND u.unlocked_at IS NULL THEN '' ELSE COALESCE(c.name,'') END,
    CASE WHEN c.hidden AND u.unlocked_at IS NULL THEN '' ELSE COALESCE(c.description,'') END,
    COALESCE(NULLIF(c.grade,''),u.grade),u.progress,u.unlocked_at,
-   ARRAY(SELECT native_id FROM title_keys k WHERE k.title_key=u.title_key AND k.network=u.network ORDER BY native_id)
+   ARRAY(SELECT native_id FROM title_keys k WHERE k.title_key=u.title_key AND (k.network=u.network OR t.cross_network) ORDER BY native_id)
  FROM unlock u JOIN titles t ON t.key=u.title_key
  LEFT JOIN catalogue c ON c.title_key=u.title_key AND c.achievement_id=u.achievement_id
  WHERE u.account=$1 ORDER BY u.title_key,u.network,u.unlocked_at DESC NULLS LAST,u.progress DESC,u.achievement_id`, account)
