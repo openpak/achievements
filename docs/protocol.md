@@ -23,7 +23,7 @@ refuses to move. Several native ids may map to one key (PS4 and PS5 builds of a 
 and PS4 of a remaster) only when they share the same achievement ids; sets that differ (Terraria on
 Xbox 360 against PlayStation) keep their own keys. Seeded: `terraria` (PS3 `NPWR04270_00`),
 `minecraft` (`xbox` `2047319603` + `switch` `0100D71004694000`), `minecraft-dungeons` (`xbox`
-`1739375565` + `switch` `01006C100EC08000`), `minecraft-dungeons-2` (`xbox` `1805509784` +
+`1739551181` & `1739375565` + `switch` `01006C100EC08000`), `minecraft-dungeons-2` (`xbox` `1805509784` +
 `switch` `0100A7C01B792000`), `minecraft-legends` (`xbox` `1639060910` + `switch`
 `01007C6012CC8000`), `grounded` (`xbox` `2105342780` + `switch` `01006F301AE9C000`),
 `crash-team-racing-nitro-fueled` (`switch` `0100F9F00C696000`), and `astroneer` (`switch`

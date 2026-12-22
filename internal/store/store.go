@@ -106,6 +106,7 @@ INSERT INTO title_keys (network, native_id, title_key) VALUES
     ('xbox', '2047319603', 'minecraft'),
     ('switch', '0100D71004694000', 'minecraft'),
     ('xbox', '1739375565', 'minecraft-dungeons'),
+    ('xbox', '1739551181', 'minecraft-dungeons'),
     ('switch', '01006C100EC08000', 'minecraft-dungeons'),
     ('xbox', '1805509784', 'minecraft-dungeons-2'),
     ('switch', '0100A7C01B792000', 'minecraft-dungeons-2'),
