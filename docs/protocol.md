@@ -80,3 +80,12 @@ Every unlock also touches the title history (`first_seen` = earliest of now and 
 `GET /v1/users/{account}/trophies` (Bearer `ACHIEVEMENTS_INTERNAL_KEY`) answers np-trophy's private
 API read: `{"games":[{"communication_id","trophies":[{"id","earned_at","grade"}]}]}`, for every
 title mapped on `np` with numeric achievement ids, grades as `B S G P` or empty, `[]` when none.
+
+## Companion collection
+
+`GET /internal/accounts/{account}/achievement-collection` requires X-Internal-Key
+and returns games grouped by title and recording network. Each game includes
+name, network, regional title_ids and recorded items with progress, optional
+name, description, grade and unlocked_at. Hidden descriptions and names stay
+private until unlock. Missing catalogue rows still count. This is a personal
+history, not a count of all possible achievements.

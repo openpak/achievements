@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"strings"
 	"testing"
 	"time"
 
@@ -259,6 +260,18 @@ func TestFlow(t *testing.T) {
 		var m map[string]any
 		_ = json.NewDecoder(resp.Body).Decode(&m)
 		return resp.StatusCode, m
+	}
+	path := "/internal/accounts/" + alice + "/achievement-collection"
+	if c, _ := get(path, "", ""); c != 401 {
+		t.Fatal("collection needs the internal key")
+	}
+	if _, err = e.ac.Unlock(e.ctx, &pb.UnlockRequest{Ref: ref("np", "NPWR04270_00"), Account: alice, Unlocks: []*pb.UnlockItem{{AchievementId: "5", Progress: 12}}}); err != nil {
+		t.Fatal(err)
+	}
+	code, collection := get(path, "X-Internal-Key", key)
+	data, _ := json.Marshal(collection)
+	if code != 200 || !strings.Contains(string(data), "Hero") || !strings.Contains(string(data), `"progress":12`) || strings.Contains(string(data), "Secret") || strings.Contains(string(data), "shh") {
+		t.Fatalf("collection: %d %s", code, data)
 	}
 	if c, _ := get("/v1/users/"+alice+"/trophies", "", ""); c != 401 {
 		t.Fatalf("trophies without key: %d", c)

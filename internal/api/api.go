@@ -36,6 +36,7 @@ func (s *Server) Register(mux *http.ServeMux) {
 		w.WriteHeader(200)
 	})
 	mux.HandleFunc("GET /internal/accounts/{account}/achievements", s.auth(s.list))
+	mux.HandleFunc("GET /internal/accounts/{account}/achievement-collection", s.auth(s.collection))
 	mux.HandleFunc("DELETE /internal/accounts/{account}/achievements", s.auth(s.erase))
 	mux.HandleFunc("GET /v1/users/{account}/trophies", s.trophies)
 }
@@ -161,4 +162,13 @@ func (s *Server) trophies(w http.ResponseWriter, r *http.Request) {
 	sort.Slice(games, func(i, j int) bool { return games[i].CommunicationID < games[j].CommunicationID })
 	outGames := games
 	jsonOut(w, 200, map[string]any{"games": outGames})
+}
+
+func (s *Server) collection(w http.ResponseWriter, r *http.Request) {
+	games, err := s.Svc.Collection(r.Context(), r.PathValue("account"))
+	if err != nil {
+		fail(w, err)
+		return
+	}
+	jsonOut(w, http.StatusOK, map[string]any{"games": games})
 }

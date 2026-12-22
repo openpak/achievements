@@ -266,3 +266,10 @@ func (s *Service) RecordTitle(ctx context.Context, r Ref, account, titleName str
 	}
 	return title, s.Store.RecordTitle(ctx, title, r.Network, account, at)
 }
+
+func (s *Service) Collection(ctx context.Context, account string) ([]store.CollectionGame, error) {
+	if err := validAccount(account); err != nil {
+		return nil, err
+	}
+	return s.Store.Collection(ctx, account)
+}
